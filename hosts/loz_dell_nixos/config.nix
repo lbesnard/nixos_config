@@ -477,7 +477,7 @@ in
     nnn
     ranger
     tree
-    tmux
+    pkgs-unstable.tmux # stable (26.05) ships 3.7b; unstable has 3.8
     tig
     viu
     pkgs-unstable.yazi # nixpkgs-26.05's yazi is too old for current plugins (e.g. piper's @since gate)
