@@ -38,6 +38,12 @@ in
           old.cmakeFlags;
       });
     })
+    # deno's rusty-v8 fails to build on the current nixpkgs pin (gn/clang toolchain
+    # assertion in gcc_toolchain.gni); switch yt-dlp's JS runtime to nodejs, which
+    # yt-dlp supports natively via the jsRuntime override point.
+    (final: prev: {
+      yt-dlp = prev.yt-dlp.override { jsRuntime = final.nodejs; };
+    })
     # nixpkgs ships scrcpy 4.1; bump to 5.0.1
     (final: prev: {
       scrcpy = prev.scrcpy.overrideAttrs (old: rec {
