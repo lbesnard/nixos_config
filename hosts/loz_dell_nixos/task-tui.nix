@@ -5,15 +5,15 @@
 
 python3Packages.buildPythonPackage {
   pname = "task-tui";
-  version = "2.5.0";
+  version = "2.8.0";
   format = "wheel";
 
   src = fetchurl {
-    url = "https://github.com/lbesnard/task-tui/releases/download/v2.5.0/task_tui-2.5.0-py3-none-any.whl";
-    hash = "sha256-ukvztIrUqUsLLRqztj/NIhCSDscPAyoBBvQQUxOoSZQ=";
+    url = "https://github.com/lbesnard/task-tui/releases/download/v2.8.0/task_tui-2.8.0-py3-none-any.whl";
+    hash = "sha256-yW+TqZBoRUMgaHigg/8gG7JL28QUflYNvtFU6tTSSjQ=";
   };
 
-  propagatedBuildInputs = with python3Packages; [ textual ];
+  propagatedBuildInputs = with python3Packages; [ textual pyyaml ];
 
   doCheck = false;
 }

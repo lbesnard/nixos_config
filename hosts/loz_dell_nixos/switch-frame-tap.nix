@@ -44,11 +44,11 @@ let
     }:
     stdenv.mkDerivation rec {
       pname = "switch-frame-tap";
-      version = "0.7.22";
+      version = "0.7.26";
 
       src = fetchzip {
         url = "https://github.com/TomasUribe/switch-frame-tap/releases/download/v${version}/switch-frame-tap-${version}-linux.tar.gz";
-        hash = "sha256-7TZu9ALoDlurDZ7wOtL/JdXTaO+0u5SOk2XDTtOvCTo=";
+        hash = "sha256-c7a09O3McBnrOmcV9qYJJ9oL9bgLLTgX0vPUXQ4rXSQ=";
       };
 
       nativeBuildInputs = [

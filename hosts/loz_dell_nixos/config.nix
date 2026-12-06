@@ -44,6 +44,14 @@ in
     (final: prev: {
       yt-dlp = prev.yt-dlp.override { jsRuntime = final.nodejs; };
     })
+    # nixpkgs 26.11's mycli (2.20.0) declares pycryptodomex~=3.23.0 in its
+    # pyproject, but nixpkgs ships pycryptodomex 3.24.1 — relax the pin like
+    # mycli's own package.nix already does for sqlglot/sqlparse/click.
+    (final: prev: {
+      mycli = prev.mycli.overridePythonAttrs (old: {
+        pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "pycryptodomex" ];
+      });
+    })
     # nixpkgs ships scrcpy 4.1; bump to 5.0.1
     (final: prev: {
       scrcpy = prev.scrcpy.overrideAttrs (old: rec {
@@ -393,7 +401,7 @@ in
     jq
     yq
     sad
-    silver-searcher
+    silver-searcher-ng
     ripgrep
     pkg-config
     meson
@@ -516,7 +524,7 @@ in
     vlc
     mpv
     imv
-    pkgs-unstable.digikam
+    digikam
     shotcut
     audacity
     inkscape-with-extensions

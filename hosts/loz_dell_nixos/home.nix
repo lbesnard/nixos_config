@@ -52,6 +52,7 @@ in
     alias fr='nh os switch --hostname ${host} /home/${username}/nixos_config'
     alias fu='nh os switch --hostname ${host} --update /home/${username}/nixos_config'
     alias ncg='nix-collect-garbage --delete-old && sudo nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot'
+    alias waybar-restart='killall -q waybar; sleep .5 && waybar >/dev/null 2>&1 & disown'
   '';
   home.file.".config/swappy/config".text = ''
     [Default]
