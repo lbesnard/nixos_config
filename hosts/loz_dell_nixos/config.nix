@@ -117,6 +117,9 @@ in
     kernel.sysctl = {
       "vm.max_map_count" = 2147483642;
     };
+    # Meteor Lake i915 + s2idle has known resume glitches/freezes tied to
+    # Panel Self Refresh; disabling PSR trades a bit of power for reliability.
+    kernelParams = [ "i915.enable_psr=0" ];
     # Bootloader.
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
