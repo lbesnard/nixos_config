@@ -43,7 +43,7 @@ with lib;
           hl.exec_cmd("systemctl --user import-environment QT_QPA_PLATFORMTHEME WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
           hl.exec_cmd("killall -q awww-daemon; sleep .5 && awww-daemon")
           hl.exec_cmd("killall -q waybar; sleep .5 && waybar")
-          hl.exec_cmd("killall -q swaync; sleep .5 && swaync")
+          hl.exec_cmd("sleep .5 && systemctl --user restart swaync")
           hl.exec_cmd("nm-applet --indicator")
           hl.exec_cmd("lxqt-policykit-agent")
           hl.exec_cmd("sleep 1.5 && awww img /home/${username}/Pictures/Wallpapers/beautifulmountainscape.jpg")

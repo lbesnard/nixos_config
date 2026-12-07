@@ -698,6 +698,12 @@ in
 
   services.hardware.bolt.enable = true; # essential to have external keyboard and mouse working
 
+  services.fwupd.enable = true; # BIOS/firmware updates via fwupdmgr
+
+  # nsncd gets restarted several times during boot and would otherwise hit
+  # systemd's start limit and stay dead
+  systemd.services.nscd.startLimitIntervalSec = 0;
+
   # Services to start
   services = {
     xserver = {
