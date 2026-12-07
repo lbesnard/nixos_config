@@ -19,12 +19,6 @@ in
     if [ -L "$HOME/.bashrc" ]; then
       rm -f "$HOME/.bashrc"
     fi
-    # ~/.config/gh: dotbot may symlink this dir to the dotfiles repo.
-    # Remove the directory symlink (not files inside it) so programs.gh can
-    # create a real directory — otherwise writes go into the dotfiles repo.
-    if [ -L "$HOME/.config/gh" ]; then
-      rm -f "$HOME/.config/gh"
-    fi
     # ~/.aws: agenix manages credentials; remove dotbot symlink so agenix file is used
     if [ -L "$HOME/.aws" ]; then
       rm -f "$HOME/.aws"
@@ -38,10 +32,8 @@ in
       cd "${dotfiles}"
       # Exclude entries managed by NixOS on this machine:
       # - ~/.bashrc: managed by programs.bash (NixOS fr/fu aliases)
-      # - ~/.config/gh: managed by programs.gh
       # - ~/.aws: managed by agenix (secrets) — dotbot must not overwrite credentials
-      # NOTE: pattern uses $ anchor so ~/.config/gh: doesn't match ~/.config/ghostty
-      grep -vE '\.bashrc|\.config/gh:|\.aws:' install.conf.yaml > "${dotfiles}/.nixos-install.yaml"
+      grep -vE '\.bashrc|\.aws:' install.conf.yaml > "${dotfiles}/.nixos-install.yaml"
       # Use || true: shell commands in install.conf.yaml may fail in systemd context
       # (e.g. chown $USER when $USER is unset, chmod on non-existent ~/.zplug)
       # but the symlinks themselves are created correctly before those run
