@@ -61,6 +61,7 @@
     ];
   };
   boot.supportedFilesystems."fuse.sshfs" = true;
+  boot.supportedFilesystems.nfs = true;
 
   swapDevices = [
     { device = "/dev/disk/by-uuid/261cf7c9-ed0c-4861-ab7f-6a0333653e3e"; }

@@ -463,6 +463,7 @@ in
 
     # Networking Tools
     ungoogled-chromium
+    telegram-desktop
     brave
     terminal-browser
     dig
@@ -762,7 +763,6 @@ in
       pulse.enable = true;
       wireplumber.enable = true;
     };
-    rpcbind.enable = false;
     nfs.server.enable = false;
   };
   systemd.services.flatpak-repo = {

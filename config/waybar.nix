@@ -25,6 +25,7 @@ with lib;
           "custom/startmenu"
           "hyprland/window"
           "pulseaudio"
+          "backlight"
           "cpu"
           "memory"
           "network"
@@ -184,6 +185,16 @@ with lib;
           };
           on-click = "sleep 0.1 && pavucontrol";
         };
+        "backlight" = {
+          format = "{icon} {percent}%";
+          format-icons = [
+            "󰃞"
+            "󰃟"
+            "󰃠"
+          ];
+          on-scroll-up = "brightnessctl set +5%";
+          on-scroll-down = "brightnessctl set 5%-";
+        };
         "custom/exit" = {
           tooltip = false;
           format = "";
@@ -308,7 +319,7 @@ with lib;
         tooltip label {
           color: #${config.lib.stylix.colors.base08};
         }
-        #window, #pulseaudio, #cpu, #memory, #network, #disk, #idle_inhibitor, #language {
+        #window, #pulseaudio, #backlight, #cpu, #memory, #network, #disk, #idle_inhibitor, #language {
           font-weight: bold;
           margin: 4px 0px;
           margin-left: 7px;
