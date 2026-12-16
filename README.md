@@ -2,8 +2,83 @@
 
 My NixOS + Home Manager setup for the laptop **`loz_dell_nixos`** (user `lbesnard`).
 It started as a copy of [ZaneyOS](https://gitlab.com/Zaney/zaneyos) (~v2.3, Feb 2025) and
-has since diverged: it no longer tracks upstream, and it is on **NixOS 25.11** (stable) with a
+has since diverged: it no longer tracks upstream, and it is on **NixOS 26.11** (stable) with a
 few packages pulled from `nixos-unstable`.
+
+## Fresh install (from the NixOS 26.11 graphical ISO)
+
+For putting this config on the Dell after a wipe. The idea: install a plain NixOS with the ISO's
+installer, then switch it over to this flake.
+
+### 0. Before you wipe: back up your keys
+
+Copy these somewhere off the laptop (USB stick, password manager):
+
+- `/etc/ssh/ssh_host_ed25519_key` and `/etc/ssh/ssh_host_ed25519_key.pub` (needs `sudo`).
+  agenix decrypts `secrets/*.age` with this key, and the sshfs mount logs in to brownfunk with it.
+- `~/.ssh/` (your user key can also decrypt, and re-encrypt, the secrets).
+
+Also push any uncommitted or unpushed work, in this repo and the dotfiles repos.
+
+### 1. Install plain NixOS
+
+Boot the [26.11 graphical ISO](https://releases.nixos.org/nixos/26.11/nixos-26.11.2683.1a164748c5d5/nixos-graphical-26.11.2683.1a164748c5d5-x86_64-linux.iso)
+in UEFI mode and run the installer:
+
+- username **`lbesnard`** (must match `username` in `flake.nix`), and set a password
+- include a **swap** partition, **no disk encryption** (this config assumes none)
+- allow unfree software; the desktop choice doesn't matter, this config brings Hyprland
+
+Reboot into it and connect to the network.
+
+### 2. Get this repo, with the new disk UUIDs
+
+```sh
+nix-shell -p git --run 'git clone https://github.com/lbesnard/nixos_config.git ~/nixos_config'
+cp /etc/nixos/hardware-configuration.nix ~/nixos_config/hosts/loz_dell_nixos/hardware.nix
+```
+
+The clone must be at `~/nixos_config`, the `fr` / `fu` aliases expect it there.
+Do **not** skip the `cp`: the committed `hardware.nix` has the UUIDs of the old partitions and
+won't boot on new ones. Hand-written mounts live in `mounts.nix`, so nothing is lost by overwriting it.
+
+Do **not** run `install-zaneyos.sh`; it is an upstream leftover that clones ZaneyOS, not this repo.
+
+### 3. Restore the host key
+
+With the backup in the current directory:
+
+```sh
+sudo install -m 600 ssh_host_ed25519_key /etc/ssh/ssh_host_ed25519_key
+sudo install -m 644 ssh_host_ed25519_key.pub /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+No backup? Then, on a machine that has your user key: put the new `.pub` in `secrets/secrets.nix`
+as `system`, run `agenix -r` in `secrets/` and commit. `random_secret.age` is encrypted to the old
+host key only, so it can't be re-keyed without that key. You will also need to add the new public
+key to `authorized_keys` on brownfunk for the pictures mount.
+
+### 4. Build and reboot into it
+
+```sh
+sudo env NIX_CONFIG='experimental-features = nix-command flakes' \
+  nixos-rebuild boot --flake "path:$HOME/nixos_config#loz_dell_nixos"
+sudo reboot
+```
+
+`boot` rather than `switch`, so the display manager and desktop aren't swapped out under you.
+The first build is long (darktable alone compiles for ~1 h). If it goes wrong, pick the previous
+generation in the boot menu to get the plain install back.
+
+`system.stateVersion` and `home.stateVersion` are `25.05`, from the original install. On a wiped
+disk you *may* set both to `26.11` before this step. Never change them on an existing install.
+
+### 5. After the first boot
+
+- Clone `dotfiles` and `dotfiles_private` into `~/github_repos/`, then run `fr` so they get linked.
+- Check Tailscale with `tailscale status`. The auth key in `secrets/tailscale_token.age` may have
+  expired; if so, run `sudo tailscale up`.
+- Commit the new `hardware.nix`.
 
 ## Daily commands
 
@@ -62,7 +137,7 @@ every module, so files can use `${host}` and `${username}`.
 | Path | Purpose |
 |------|---------|
 | `flake.nix`, `flake.lock` | Inputs, the one system definition, pinned versions |
-| `hosts/loz_dell_nixos/` | **The active host.** `config.nix` (system), `home.nix` (user), `users.nix` (user packages/groups), `hardware.nix` (auto-generated disks/CPU), `variables.nix` (git identity, browser, terminal, keyboard layouts) |
+| `hosts/loz_dell_nixos/` | **The active host.** `config.nix` (system), `home.nix` (user), `users.nix` (user packages/groups), `hardware.nix` (auto-generated disks/CPU), `mounts.nix` (hand-written mounts), `variables.nix` (git identity, browser, terminal, keyboard layouts) |
 | `hosts/loz_dell_nixos/*.nix` | Self-contained feature modules: `tailscale`, `kanata` (Space+Up/Down = PgUp/PgDn), `switch-frame-tap` (see its `.md`), `joplin`, `task-tui`, `zoomus` (currently disabled) |
 | `hosts/default/` | Leftover ZaneyOS template; **not used** by the build |
 | `modules/` | Reusable system modules: GPU drivers (amd/intel/nvidia/prime), kernel patches, VM guest services, hardware clock. `apple-silicon-support` and `firmware` are for Asahi Macs and are not used by the Dell |
