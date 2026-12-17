@@ -79,6 +79,59 @@ disk you *may* set both to `26.11` before this step. Never change them on an exi
   expired; if so, run `sudo tailscale up`.
 - Commit the new `hardware.nix`.
 
+## Multiple machines
+
+The goal: every machine is **the same system**, and a host folder only holds what is specific to
+that hardware.
+
+> **Not supported yet.** Today `flake.nix` defines one host and `hosts/loz_dell_nixos/` mixes shared
+> and Dell-only settings. The refactor below has to be done once before adding a second machine.
+
+### One-off refactor
+
+1. Split the config into shared and per-host:
+
+   ```
+   hosts/
+   ├── common/              # identical on every machine
+   │   ├── config.nix       # packages, services, locale, Hyprland, mounts, ...
+   │   ├── home.nix
+   │   ├── users.nix
+   │   └── variables.nix
+   ├── loz_dell_nixos/      # only what is specific to the Dell
+   │   ├── default.nix      # imports ../common + the files here
+   │   ├── hardware.nix     # from nixos-generate-config
+   │   └── ...              # ipu6 webcam, i915 fix, intel drivers, stateVersion
+   └── desktop/             # only what is specific to the desktop
+       ├── default.nix
+       └── hardware.nix     # + e.g. nvidia drivers
+   ```
+
+2. Turn the single `host` variable in `flake.nix` into a `mkHost` function, with one line per machine.
+3. Check that `loz_dell_nixos` still builds the same system as before the split.
+
+Where does a setting go? If you'd want it on a brand new laptop from another brand, it's `common/`.
+If it's about this GPU, webcam, disk or firmware, it's the host folder. `system.stateVersion` and
+`home.stateVersion` are per host too: each keeps the release it was first installed with.
+
+### Adding a machine (after the refactor)
+
+1. Install plain NixOS from the ISO and clone this repo to `~/nixos_config` (see Fresh install).
+2. Create `hosts/<name>/` with a `default.nix`, and copy `/etc/nixos/hardware-configuration.nix`
+   to `hosts/<name>/hardware.nix`. Add its GPU driver and any other hardware fixes.
+3. Add `<name>` to `flake.nix`.
+4. Add its `/etc/ssh/ssh_host_ed25519_key.pub` to `secrets/secrets.nix` and run `agenix -r` (on a
+   machine that can already decrypt). Each machine keeps its own host key. `random_secret.age` can
+   only be re-keyed with the Dell's host key.
+5. `git add` the new files (a flake in a git repo ignores untracked files), then
+   `sudo nixos-rebuild boot --flake .#<name>` and reboot.
+
+### Day to day
+
+- Change something shared in `hosts/common/`, commit and push. On the other machines: `git pull`, `fr`.
+- `flake.lock` is shared too. Run `fu` on one machine, commit the lock, and only `fr` on the others,
+  so they all run the same versions.
+
 ## Daily commands
 
 | Alias | What it does |
