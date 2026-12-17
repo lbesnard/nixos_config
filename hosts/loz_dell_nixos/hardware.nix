@@ -54,7 +54,8 @@
       # SSH options
       "reconnect" # handle connection drops
       "ServerAliveInterval=15" # keep connections alive
-      "x-systemd.automount" # < mount the filesystem automatically on first access
+      "ConnectTimeout=5" # fail fast when away from the home network
+      "x-systemd.mount-timeout=10s" # don't hang activation for a minute
       "allow_other" # < don't restrict access to only the user which `mount`s it (because that's probably systemd who mounts it, not you)
       "user" # < allow manual `mount`ing, as ordinary user.
       "_netdev"
