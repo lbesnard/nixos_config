@@ -32,12 +32,16 @@
     }@inputs:
     let
       system = "x86_64-linux";
-      host = "loz_dell_nixos";
       username = "lbesnard";
-    in
-    {
-      nixosConfigurations = {
-        "${host}" = nixpkgs.lib.nixosSystem {
+
+      # One entry per machine. Each name needs a matching folder in ./hosts.
+      hosts = [
+        "loz_dell_nixos"
+      ];
+
+      mkHost =
+        host:
+        nixpkgs.lib.nixosSystem {
           specialArgs = {
             inherit system;
             inherit inputs;
@@ -53,7 +57,7 @@
                 file = secrets/tailscale_token.age;
               };
             }
-            ./hosts/${host}/config.nix
+            ./hosts/${host}
             agenix.nixosModules.default
             {
               environment.systemPackages = [ agenix.packages.${system}.default ];
@@ -74,6 +78,8 @@
             }
           ];
         };
-      };
+    in
+    {
+      nixosConfigurations = nixpkgs.lib.genAttrs hosts mkHost;
     };
 }

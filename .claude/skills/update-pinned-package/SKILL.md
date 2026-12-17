@@ -28,13 +28,13 @@ Known sites as of writing (**not exhaustive — re-run the grep above**, this ta
 
 | File | Fetcher | Pin style |
 |---|---|---|
-| `hosts/loz_dell_nixos/task-tui.nix` | `fetchurl` | release tag + wheel hash |
-| `hosts/loz_dell_nixos/joplin.nix` | `fetchurl` | release tag + AppImage hash |
-| `hosts/loz_dell_nixos/switch-frame-tap.nix` | `fetchzip` | release tag + tarball hash (hashes *extracted* contents) |
-| `hosts/loz_dell_nixos/config.nix` (scrcpy overlay) | `fetchFromGitHub` + `fetchurl` | release tag + **two** hashes (`src` and `prebuilt_server`) that must move together |
+| `hosts/common/task-tui.nix` | `fetchurl` | release tag + wheel hash |
+| `hosts/common/joplin.nix` | `fetchurl` | release tag + AppImage hash |
+| `hosts/common/switch-frame-tap.nix` | `fetchzip` | release tag + tarball hash (hashes *extracted* contents) |
+| `hosts/common/config.nix` (scrcpy overlay) | `fetchFromGitHub` + `fetchurl` | release tag + **two** hashes (`src` and `prebuilt_server`) that must move together |
 | `config/github_repos.nix` (LingoAnki, Koreader_Highlights_2_Anki) | `fetchGit` | commit `rev`, no version/tag, no hash — "latest commit on a branch" |
 | `modules/kernel_patches.nix` (ipu6-drivers) | `fetchGit` | commit `rev` on `master` feeding a kernel patch — higher-risk, touches `boot.kernelPackages` |
-| `hosts/loz_dell_nixos/zoomus.nix` | `fetchTarball` | pins an entire nixpkgs commit for one package; **currently disabled/unused** (not imported) — confirm before spending effort |
+| `hosts/common/zoomus.nix` | `fetchTarball` | pins an entire nixpkgs commit for one package; **currently disabled/unused** (not imported) — confirm before spending effort |
 | `flake.nix` (`nixpkgs-darktable` input) | flake input URL | pinned to a fixed commit *on purpose*, per its comment — same "bump by hand" shape, different file |
 
 ## 2. Classify the pin: release-style vs commit-style
