@@ -81,6 +81,7 @@ in
   imports = [
     ./tailscale.nix
     ./hardware.nix
+    ./mounts.nix
     ./users.nix
     ./switch-frame-tap.nix
     # ./zoomus.nix
