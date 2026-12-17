@@ -7,7 +7,7 @@ NixOS's declarative config.
 
 ## 1. Copy the module
 
-Copy `hosts/loz_dell_nixos/switch-frame-tap.nix` from this repo to wherever
+Copy `hosts/common/switch-frame-tap.nix` from this repo to wherever
 your own host config lives — it's a **single self-contained NixOS module**:
 it defines the package, installs the udev rule, puts the viewer on `$PATH`
 and in your app menu, and works around every issue hit while setting this

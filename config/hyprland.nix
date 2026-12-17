@@ -7,7 +7,7 @@
 }:
 
 let
-  inherit (import ../hosts/${host}/variables.nix)
+  inherit (import ../hosts/common/variables.nix)
     browser
     terminal
     keyboardLayout

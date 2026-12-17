@@ -81,50 +81,60 @@ disk you *may* set both to `26.11` before this step. Never change them on an exi
 
 ## Multiple machines
 
-The goal: every machine is **the same system**, and a host folder only holds what is specific to
-that hardware.
+Every machine is **the same system**. Shared config lives in `hosts/common/`, and a host folder
+only holds what is specific to that hardware.
 
-> **Not supported yet.** Today `flake.nix` defines one host and `hosts/loz_dell_nixos/` mixes shared
-> and Dell-only settings. The refactor below has to be done once before adding a second machine.
-
-### One-off refactor
-
-1. Split the config into shared and per-host:
-
-   ```
-   hosts/
-   ├── common/              # identical on every machine
-   │   ├── config.nix       # packages, services, locale, Hyprland, mounts, ...
-   │   ├── home.nix
-   │   ├── users.nix
-   │   └── variables.nix
-   ├── loz_dell_nixos/      # only what is specific to the Dell
-   │   ├── default.nix      # imports ../common + the files here
-   │   ├── hardware.nix     # from nixos-generate-config
-   │   └── ...              # ipu6 webcam, i915 fix, intel drivers, stateVersion
-   └── desktop/             # only what is specific to the desktop
-       ├── default.nix
-       └── hardware.nix     # + e.g. nvidia drivers
-   ```
-
-2. Turn the single `host` variable in `flake.nix` into a `mkHost` function, with one line per machine.
-3. Check that `loz_dell_nixos` still builds the same system as before the split.
+```
+hosts/
+├── common/              # identical on every machine
+│   ├── config.nix       # packages, services, locale, Hyprland, ...
+│   ├── home.nix
+│   ├── users.nix
+│   ├── variables.nix
+│   └── ...              # tailscale, mounts, joplin, ...
+└── loz_dell_nixos/      # only what is specific to the Dell
+    ├── default.nix      # imports ../common + ipu6 webcam, i915 fix, intel drivers, stateVersion
+    ├── home.nix         # imports ../common/home.nix + stateVersion
+    └── hardware.nix     # from nixos-generate-config
+```
 
 Where does a setting go? If you'd want it on a brand new laptop from another brand, it's `common/`.
-If it's about this GPU, webcam, disk or firmware, it's the host folder. `system.stateVersion` and
-`home.stateVersion` are per host too: each keeps the release it was first installed with.
+If it's about this GPU, webcam, disk or firmware, it's the host folder.
 
-### Adding a machine (after the refactor)
+### Adding a machine
+
+Here for a machine called `desktop`:
 
 1. Install plain NixOS from the ISO and clone this repo to `~/nixos_config` (see Fresh install).
-2. Create `hosts/<name>/` with a `default.nix`, and copy `/etc/nixos/hardware-configuration.nix`
-   to `hosts/<name>/hardware.nix`. Add its GPU driver and any other hardware fixes.
-3. Add `<name>` to `flake.nix`.
+2. Create `hosts/desktop/` with three files:
+   - `hardware.nix`: a copy of `/etc/nixos/hardware-configuration.nix`
+   - `default.nix`:
+     ```nix
+     { ... }:
+     {
+       imports = [
+         ../common/config.nix
+         ./hardware.nix
+       ];
+
+       drivers.amdgpu.enable = true; # or drivers.intel / drivers.nvidia
+       system.stateVersion = "26.11"; # the release it is first installed with
+     }
+     ```
+   - `home.nix`:
+     ```nix
+     { ... }:
+     {
+       imports = [ ../common/home.nix ];
+       home.stateVersion = "26.11";
+     }
+     ```
+3. Add `"desktop"` to the `hosts` list in `flake.nix`. The folder name is also the hostname.
 4. Add its `/etc/ssh/ssh_host_ed25519_key.pub` to `secrets/secrets.nix` and run `agenix -r` (on a
    machine that can already decrypt). Each machine keeps its own host key. `random_secret.age` can
    only be re-keyed with the Dell's host key.
 5. `git add` the new files (a flake in a git repo ignores untracked files), then
-   `sudo nixos-rebuild boot --flake .#<name>` and reboot.
+   `sudo nixos-rebuild boot --flake .#desktop` and reboot.
 
 ### Day to day
 
@@ -140,7 +150,7 @@ If it's about this GPU, webcam, disk or firmware, it's the host folder. `system.
 | `fu`  | **f**lake **u**pdate: same, but first updates `flake.lock` (newer packages) |
 | `ncg` | **c**lean **g**arbage: delete old generations and free disk space |
 
-They are defined in `hosts/loz_dell_nixos/home.nix` (the `.alias.nixos` file) and rely on `nh`.
+They are defined in `hosts/common/home.nix` (the `.alias.nixos` file) and rely on `nh`.
 Typical workflow: edit a file, run `fr`, and if it breaks, reboot and pick the previous generation in the boot menu.
 
 Without the aliases:
@@ -175,22 +185,25 @@ nix flake update                                                  # bump flake.l
 
 ```
 flake.nix
- ├─ nixosSystem "loz_dell_nixos"
+ ├─ mkHost <host>, once per name in `hosts`
  │   ├─ agenix, stylix, home-manager modules
- │   ├─ hosts/loz_dell_nixos/config.nix   <- system config (imports the files below)
- │   └─ home-manager user lbesnard -> hosts/loz_dell_nixos/home.nix  <- user config
+ │   ├─ hosts/<host>/default.nix                      <- system: hardware-specific
+ │   │   └─ hosts/common/config.nix                   <- system: shared
+ │   └─ home-manager user lbesnard -> hosts/<host>/home.nix
+ │       └─ hosts/common/home.nix                     <- user: shared
 ```
 
-The host name and username are set at the top of `flake.nix` (`host`, `username`) and passed to
+The list of hosts and the username are set in `flake.nix` (`hosts`, `username`); `host` and `username` are and passed to
 every module, so files can use `${host}` and `${username}`.
 
 ## Layout
 
 | Path | Purpose |
 |------|---------|
-| `flake.nix`, `flake.lock` | Inputs, the one system definition, pinned versions |
-| `hosts/loz_dell_nixos/` | **The active host.** `config.nix` (system), `home.nix` (user), `users.nix` (user packages/groups), `hardware.nix` (auto-generated disks/CPU), `mounts.nix` (on-demand NFS pictures mounts: `mount_beefunk_pics`, `mount_efunknuc_pics`), `variables.nix` (git identity, browser, terminal, keyboard layouts) |
-| `hosts/loz_dell_nixos/*.nix` | Self-contained feature modules: `tailscale`, `kanata` (Space+Up/Down = PgUp/PgDn), `switch-frame-tap` (see its `.md`), `joplin`, `task-tui`, `zoomus` (currently disabled) |
+| `flake.nix`, `flake.lock` | Inputs, the list of machines, pinned versions |
+| `hosts/common/` | **Shared by every machine.** `config.nix` (system), `home.nix` (user), `users.nix` (user packages/groups), `mounts.nix` (on-demand NFS pictures mounts: `mount_beefunk_pics`, `mount_efunknuc_pics`), `variables.nix` (git identity, browser, terminal, keyboard layouts) |
+| `hosts/common/*.nix` | Self-contained feature modules: `tailscale`, `kanata` (Space+Up/Down = PgUp/PgDn), `switch-frame-tap` (see its `.md`), `joplin`, `task-tui`, `zoomus` (currently disabled) |
+| `hosts/loz_dell_nixos/` | The Dell, hardware-specific only: `default.nix`, `hardware.nix`, `home.nix` |
 | `hosts/default/` | Leftover ZaneyOS template; **not used** by the build |
 | `modules/` | Reusable system modules: GPU drivers (amd/intel/nvidia/prime), kernel patches, VM guest services, hardware clock. `apple-silicon-support` and `firmware` are for Asahi Macs and are not used by the Dell |
 | `config/` | Program configs imported by `home.nix`: `hyprland.nix`, `waybar.nix`, `rofi/`, `swaync.nix`, `wlogout`, `zsh.nix`, `tmux.nix`, `neovim.nix` (+ `lazyvim/`), `keepmenu`, `ssh_clients.nix`, `fastfetch`, `wallpapers/` |
@@ -226,16 +239,16 @@ cd secrets && agenix -e aws_cred.age   # edit a secret
 
 ## Common tasks
 
-- **Add a system package**: `environment.systemPackages` in `hosts/loz_dell_nixos/config.nix`, then `fr`.
+- **Add a system package**: `environment.systemPackages` in `hosts/common/config.nix`, then `fr`.
 - **Add a user package**: `users.nix` or `home.packages` in `home.nix`, then `fr`.
-- **Add a new feature file**: create `hosts/loz_dell_nixos/foo.nix`, add `./foo.nix` to `imports` in `config.nix`.
+- **Add a new feature file**: create `hosts/common/foo.nix`, add `./foo.nix` to `imports` in `config.nix`.
 - **Update everything**: `fu`.
 - **Something broke after an update**: reboot, choose the previous generation in the boot menu, then `git checkout flake.lock`.
 - **Disk full**: `ncg`.
 
 ## Updating darktable (pinned on purpose)
 
-darktable is built with AI support (`withAi = true`, `hosts/loz_dell_nixos/users.nix`). That variant is
+darktable is built with AI support (`withAi = true`, `hosts/common/config.nix`). That variant is
 **not in the binary cache**, so it compiles locally (~1 h). To keep `fu` fast, it comes from its own
 flake input, `nixpkgs-darktable` in `flake.nix`, pinned to a fixed nixpkgs **commit hash**. `fu` /
 `nix flake update` never changes it. Other unstable packages (digikam, tailscale, ...) use

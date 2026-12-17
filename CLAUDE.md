@@ -14,11 +14,12 @@ specifically needs to know and doesn't repeat it.
   matters, and is safe to run freely to verify a change compiles.
 - `nh clean` / the `ncg` alias deletes old generations — destructive, confirm first.
 
-## Only one host is live
+## Hosts
 
-The flake (`flake.nix`) builds exactly one system: `loz_dell_nixos`. Two trees look like config
-but are not wired into any build and should not be "fixed" expecting it to affect the running
-machine:
+`flake.nix` builds one system per name in its `hosts` list (currently only `loz_dell_nixos`).
+Shared config goes in `hosts/common/`; `hosts/<name>/` is only for hardware-specific settings
+and `stateVersion`. Some trees look like config but are not wired into any build and should
+not be "fixed" expecting it to affect the running machine:
 - `hosts/default/` — leftover ZaneyOS template.
 - `modules/apple-silicon-support/`, `modules/firmware/` — for Asahi Macs, not this Dell.
 
