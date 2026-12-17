@@ -15,7 +15,7 @@ installer, then switch it over to this flake.
 Copy these somewhere off the laptop (USB stick, password manager):
 
 - `/etc/ssh/ssh_host_ed25519_key` and `/etc/ssh/ssh_host_ed25519_key.pub` (needs `sudo`).
-  agenix decrypts `secrets/*.age` with this key, and the sshfs mount logs in to brownfunk with it.
+  agenix decrypts `secrets/*.age` with this key.
 - `~/.ssh/` (your user key can also decrypt, and re-encrypt, the secrets).
 
 Also push any uncommitted or unpushed work, in this repo and the dotfiles repos.
@@ -55,8 +55,7 @@ sudo install -m 644 ssh_host_ed25519_key.pub /etc/ssh/ssh_host_ed25519_key.pub
 
 No backup? Then, on a machine that has your user key: put the new `.pub` in `secrets/secrets.nix`
 as `system`, run `agenix -r` in `secrets/` and commit. `random_secret.age` is encrypted to the old
-host key only, so it can't be re-keyed without that key. You will also need to add the new public
-key to `authorized_keys` on brownfunk for the pictures mount.
+host key only, so it can't be re-keyed without that key.
 
 ### 4. Build and reboot into it
 
@@ -137,7 +136,7 @@ every module, so files can use `${host}` and `${username}`.
 | Path | Purpose |
 |------|---------|
 | `flake.nix`, `flake.lock` | Inputs, the one system definition, pinned versions |
-| `hosts/loz_dell_nixos/` | **The active host.** `config.nix` (system), `home.nix` (user), `users.nix` (user packages/groups), `hardware.nix` (auto-generated disks/CPU), `mounts.nix` (hand-written mounts), `variables.nix` (git identity, browser, terminal, keyboard layouts) |
+| `hosts/loz_dell_nixos/` | **The active host.** `config.nix` (system), `home.nix` (user), `users.nix` (user packages/groups), `hardware.nix` (auto-generated disks/CPU), `mounts.nix` (on-demand NFS pictures mounts: `mount_beefunk_pics`, `mount_efunknuc_pics`), `variables.nix` (git identity, browser, terminal, keyboard layouts) |
 | `hosts/loz_dell_nixos/*.nix` | Self-contained feature modules: `tailscale`, `kanata` (Space+Up/Down = PgUp/PgDn), `switch-frame-tap` (see its `.md`), `joplin`, `task-tui`, `zoomus` (currently disabled) |
 | `hosts/default/` | Leftover ZaneyOS template; **not used** by the build |
 | `modules/` | Reusable system modules: GPU drivers (amd/intel/nvidia/prime), kernel patches, VM guest services, hardware clock. `apple-silicon-support` and `firmware` are for Asahi Macs and are not used by the Dell |

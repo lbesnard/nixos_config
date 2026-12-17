@@ -1,32 +1,51 @@
-# Hand-written mounts. Kept out of hardware.nix, which is replaced by the output of
+# NFS pictures shares, mounted on demand: opening the directory (or running the
+# matching mount_*_pics command) mounts it, and 10 minutes idle unmounts it.
+# Kept out of hardware.nix, which is replaced by the output of
 # `nixos-generate-config` on a fresh install.
-{ ... }:
+{ lib, pkgs, ... }:
 
-{
-  fileSystems."/mnt/brownfunk_pictures" = {
-    device = "lbesnard@brownfunk.lan:/media/lbesnard/bfunk_12tb_1/pictures";
-    fsType = "fuse.sshfs";
-    options = [
-      "identityfile=/etc/ssh/ssh_host_ed25519_key"
-      # "identityfile=/home/lbesnard/.ssh/id_rsa"
-      "idmap=user"
-      "debug" # access via journalctl -u $(systemd-escape -p /mnt/brownfunk_pictures/).mount
-      "noauto" # to not block system boot
-      "_netdev"
-      "x-systemd.automount" # mount on demand
-      "x-systemd.requires=network-online.target"
-      "x-systemd.after=network-online.target"
-      "default_permissions"
-      # SSH options
-      "reconnect" # handle connection drops
-      "ServerAliveInterval=15" # keep connections alive
-      "ConnectTimeout=5" # fail fast when away from the home network
-      "x-systemd.mount-timeout=10s" # don't hang activation for a minute
-      "allow_other" # < don't restrict access to only the user which `mount`s it (because that's probably systemd who mounts it, not you)
-      "user" # < allow manual `mount`ing, as ordinary user.
-      "_netdev"
-    ];
+let
+  shares = {
+    beefunk = "beefunk.lan:/media/lbesnard/beefunk_12tb_c/pictures";
+    efunknuc = "evrynucfunk.lan:/media/beefunk_12tb_1/pictures";
   };
-  boot.supportedFilesystems."fuse.sshfs" = true;
+in
+{
   boot.supportedFilesystems.nfs = true;
+
+  fileSystems = lib.mapAttrs' (
+    name: device:
+    lib.nameValuePair "/mnt/${name}_pics" {
+      inherit device;
+      fsType = "nfs";
+      options = [
+        "nfsvers=3"
+        "proto=tcp"
+        "nolock"
+        "soft"
+        "timeo=30" # tenths of a second, per request
+        "retrans=2"
+        "retry=0"
+        "noauto"
+        "nofail"
+        "_netdev"
+        "x-systemd.automount"
+        "x-systemd.mount-timeout=10s" # give up if the server is unreachable
+        "x-systemd.idle-timeout=10min" # unmount when unused
+      ];
+    }
+  ) shares;
+
+  environment.systemPackages = lib.mapAttrsToList (
+    name: _:
+    pkgs.writeShellScriptBin "mount_${name}_pics" ''
+      dir=/mnt/${name}_pics
+      if timeout 15 ls "$dir/" >/dev/null; then
+        echo "mounted: $dir"
+      else
+        echo "could not mount $dir (server unreachable?)" >&2
+        exit 1
+      fi
+    ''
+  ) shares;
 }
