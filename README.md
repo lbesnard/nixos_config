@@ -7,7 +7,7 @@ few packages pulled from `nixos-unstable`.
 
 ## Fresh install (from the NixOS 26.11 graphical ISO)
 
-For putting this config on the Dell after a wipe. The idea: install a plain NixOS with the ISO's
+For putting this config on a freshly wiped machine, the same Dell or a different one. The idea: install a plain NixOS with the ISO's
 installer, then switch it over to this flake.
 
 ### 0. Before you wipe: back up your keys
@@ -31,16 +31,13 @@ in UEFI mode and run the installer:
 
 Reboot into it and connect to the network.
 
-### 2. Get this repo, with the new disk UUIDs
+### 2. Get this repo
 
 ```sh
 nix-shell -p git --run 'git clone https://github.com/lbesnard/nixos_config.git ~/nixos_config'
-cp /etc/nixos/hardware-configuration.nix ~/nixos_config/hosts/loz_dell_nixos/hardware.nix
 ```
 
 The clone must be at `~/nixos_config`, the `fr` / `fu` aliases expect it there.
-Do **not** skip the `cp`: the committed `hardware.nix` has the UUIDs of the old partitions and
-won't boot on new ones. Hand-written mounts live in `mounts.nix`, so nothing is lost by overwriting it.
 
 Do **not** run `install-zaneyos.sh`; it is an upstream leftover that clones ZaneyOS, not this repo.
 
@@ -59,25 +56,41 @@ host key only, so it can't be re-keyed without that key.
 
 ### 4. Build and reboot into it
 
+**A different machine than the Dell** (or any new one): run the script. It asks for a name, GPU
+and `stateVersion` (with sensible defaults), creates `hosts/<name>/` from the installer's hardware
+config, adds it to `flake.nix`, and builds. Run it from the clone:
+
 ```sh
-sudo env NIX_CONFIG='experimental-features = nix-command flakes' \
-  nixos-rebuild boot --flake "path:$HOME/nixos_config#loz_dell_nixos"
-sudo reboot
+cd ~/nixos_config
+./scripts/add-host.sh
 ```
 
-`boot` rather than `switch`, so the display manager and desktop aren't swapped out under you.
-The first build is long (darktable alone compiles for ~1 h). If it goes wrong, pick the previous
-generation in the boot menu to get the plain install back.
+Add `--help` to see the options (`--no-build` to only create the files, `-y` to skip the questions).
+The Dell's webcam and sleep fixes are not copied, because they are specific to its model. Copy
+them from `hosts/loz_dell_nixos/default.nix` if the machine needs them.
 
-`system.stateVersion` and `home.stateVersion` are `25.05`, from the original install. On a wiped
-disk you *may* set both to `26.11` before this step. Never change them on an existing install.
+**The same Dell, reinstalled**: reuse its folder, only the disk details change. The committed
+`hardware.nix` has the UUIDs of the old partitions and won't boot on new ones.
+
+```sh
+cp /etc/nixos/hardware-configuration.nix ~/nixos_config/hosts/loz_dell_nixos/hardware.nix
+sudo env NIX_CONFIG='experimental-features = nix-command flakes' \
+  nixos-rebuild boot --flake "path:$HOME/nixos_config#loz_dell_nixos"
+```
+
+Either way, then `sudo reboot`. The build uses `boot` rather than `switch`, so the display manager
+and desktop aren't swapped out under you. The first build is long (darktable alone compiles for
+~1 h). If it goes wrong, pick the previous generation in the boot menu to get the plain install back.
+
+For the Dell, `system.stateVersion` and `home.stateVersion` are `25.05`, from the original install.
+Never change them on an existing install.
 
 ### 5. After the first boot
 
 - Clone `dotfiles` and `dotfiles_private` into `~/github_repos/`, then run `fr` so they get linked.
 - Check Tailscale with `tailscale status`. The auth key in `secrets/tailscale_token.age` may have
   expired; if so, run `sudo tailscale up`.
-- Commit the new `hardware.nix`.
+- Commit and push the new files (`hardware.nix` for the Dell; the new `hosts/<name>/` and `flake.nix` for another machine).
 
 ## Multiple machines
 
@@ -103,7 +116,8 @@ If it's about this GPU, webcam, disk or firmware, it's the host folder.
 
 ### Adding a machine
 
-Here for a machine called `desktop`:
+The quick way is `./scripts/add-host.sh` on the new machine (see Fresh install, step 4).
+By hand, for a machine called `desktop`:
 
 1. Install plain NixOS from the ISO and clone this repo to `~/nixos_config` (see Fresh install).
 2. Create `hosts/desktop/` with three files:
