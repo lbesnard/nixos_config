@@ -37,6 +37,7 @@
       # One entry per machine. Each name needs a matching folder in ./hosts.
       hosts = [
         "loz_dell_nixos"
+        "7400dell"
       ];
 
       mkHost =
