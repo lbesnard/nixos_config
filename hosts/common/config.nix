@@ -479,6 +479,7 @@ in
     ncdu
     gnome-disk-utility
     android-tools
+    heimdall # flash Samsung devices in download mode (Odin alternative)
     scrcpy
     rmlint
     dysk
@@ -671,6 +672,12 @@ in
       pkgs.xdg-desktop-portal
     ];
   };
+
+  # Samsung download mode (Odin/heimdall) + MTP: give the logged-in user access without root.
+  services.udev.extraRules = ''
+    SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", ATTR{idProduct}=="685d", TAG+="uaccess"
+    SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", ATTR{idProduct}=="6860", TAG+="uaccess"
+  '';
 
   services.hardware.bolt.enable = true; # essential to have external keyboard and mouse working
 
