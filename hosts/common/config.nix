@@ -652,8 +652,10 @@ in
 
   # /usr/lib64 only exists inside appimage-run's bwrap FHS environment.
   # The host linker ignores it; inside bwrap it makes libOpenGL.so.0 visible.
+  # Only add the colon when the variable is already set: an empty entry means
+  # "current directory" to the linker.
   programs.zsh.shellInit = ''
-    export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:/usr/lib64"
+    export LD_LIBRARY_PATH="''${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}/usr/lib64"
   '';
 
   # Extra Portal Configuration
