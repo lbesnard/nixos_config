@@ -718,7 +718,14 @@ in
     libinput.enable = true;
     fstrim.enable = true;
     gvfs.enable = true;
-    openssh.enable = true;
+    openssh = {
+      enable = true;
+      # Keys only. The allowed key is in users.nix.
+      settings = {
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+      };
+    };
     flatpak.enable = false;
     printing = {
       enable = true;
