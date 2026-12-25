@@ -811,22 +811,21 @@ in
   # Enable sound with pipewire.
   services.pulseaudio.enable = false;
 
+  # Cockpit is only reachable from the machine itself, at https://localhost:9090.
+  # From another machine, use an SSH tunnel and open https://localhost:9091:
+  #   ssh -L 9091:localhost:9090 <host>
+  # (9091 because our machines already use 9090 for their own Cockpit.)
   services.cockpit = {
     enable = true;
     port = 9090;
-    openFirewall = true; # Please see the comments section
-    settings = {
-      WebService = {
-        AllowUnencrypted = true;
-      };
-    };
+    openFirewall = false;
+    allowed-origins = [ "https://localhost:9091" ];
   };
-
-  systemd.sockets."cockpit" = {
-    socketConfig = {
-      ListenStream = 9090;
-    };
-  };
+  systemd.sockets.cockpit.listenStreams = lib.mkForce [
+    "" # drop the unit's default, which listens on every interface
+    "127.0.0.1:9090"
+    "[::1]:9090"
+  ];
 
   # Trust the beefunk.home/beefunk.lan self-signed certificate system-wide
   security.pki.certificateFiles = [ ./beefunk.crt ];
