@@ -86,22 +86,6 @@
         "type": "github"
       }
     },
-    "fine-cmdline": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1773929538,
-        "narHash": "sha256-EozAWJu5D8eeveHXIAUejKi2EHxpY2z7uXWQaZgZdEc=",
-        "owner": "VonHeikemen",
-        "repo": "fine-cmdline.nvim",
-        "rev": "6e646f4da6afe856e36f3d952489b723d1475638",
-        "type": "github"
-      },
-      "original": {
-        "owner": "VonHeikemen",
-        "repo": "fine-cmdline.nvim",
-        "type": "github"
-      }
-    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -303,7 +287,6 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
-        "fine-cmdline": "fine-cmdline",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-darktable": "nixpkgs-darktable",

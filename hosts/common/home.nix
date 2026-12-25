@@ -16,15 +16,12 @@ in
   # Import Program Configurations
   imports = [
     # ../../config/github_repos.nix
-    ../../config/ssh_clients.nix
     ../../config/keepmenu.nix
     ../../config/emoji.nix
     ../../config/dotfiles.nix
     ../../config/fastfetch
     ../../config/hyprland.nix
     ../../config/neovim.nix
-    ../../config/zsh.nix
-    ../../config/tmux.nix
     ../../config/rofi/rofi.nix
     ../../config/rofi/config-emoji.nix
     ../../config/rofi/config-long.nix

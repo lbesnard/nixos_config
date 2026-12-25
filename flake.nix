@@ -17,10 +17,6 @@
     agenix.url = "github:ryantm/agenix";
 
     stylix.url = "github:danth/stylix/release-26.11";
-    fine-cmdline = {
-      url = "github:VonHeikemen/fine-cmdline.nvim";
-      flake = false;
-    };
   };
 
   outputs =

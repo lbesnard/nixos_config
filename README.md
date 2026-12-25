@@ -39,8 +39,6 @@ nix-shell -p git --run 'git clone https://github.com/lbesnard/nixos_config.git ~
 
 The clone must be at `~/nixos_config`, the `fr` / `fu` aliases expect it there.
 
-Do **not** run `install-zaneyos.sh`; it is an upstream leftover that clones ZaneyOS, not this repo.
-
 ### 3. Restore the host key
 
 With the backup in the current directory:
@@ -218,9 +216,8 @@ every module, so files can use `${host}` and `${username}`.
 | `hosts/common/` | **Shared by every machine.** `config.nix` (system), `home.nix` (user), `users.nix` (user packages/groups), `mounts.nix` (on-demand NFS pictures mounts: `mount_beefunk_pics`, `mount_efunknuc_pics`), `variables.nix` (git identity, browser, terminal, keyboard layouts) |
 | `hosts/common/*.nix` | Self-contained feature modules: `tailscale`, `kanata` (Space+Up/Down = PgUp/PgDn), `switch-frame-tap` (see its `.md`), `joplin`, `task-tui`, `zoomus` (currently disabled) |
 | `hosts/loz_dell_nixos/` | The Dell, hardware-specific only: `default.nix`, `hardware.nix`, `home.nix` |
-| `hosts/default/` | Leftover ZaneyOS template; **not used** by the build |
-| `modules/` | Reusable system modules: GPU drivers (amd/intel/nvidia/prime), kernel patches, VM guest services, hardware clock. `apple-silicon-support` and `firmware` are for Asahi Macs and are not used by the Dell |
-| `config/` | Program configs imported by `home.nix`: `hyprland.nix`, `waybar.nix`, `rofi/`, `swaync.nix`, `wlogout`, `zsh.nix`, `tmux.nix`, `neovim.nix` (+ `lazyvim/`), `keepmenu`, `ssh_clients.nix`, `fastfetch`, `wallpapers/` |
+| `modules/` | Reusable system modules: GPU drivers (amd/intel/nvidia/prime), kernel patches, VM guest services, hardware clock |
+| `config/` | Program configs imported by `home.nix`: `hyprland.nix`, `waybar.nix`, `rofi/`, `swaync.nix`, `wlogout`, `neovim.nix` (packages only), `keepmenu`, `fastfetch`, `wallpapers/` |
 | `scripts/` | Small helper scripts packaged as Nix (wallpaper setter, screenshots, rofi launcher, keybinding viewer, ...). Added to the user's packages in `home.nix` |
 | `secrets/` | Encrypted secrets (agenix `.age` files) and who can decrypt them |
 
@@ -232,8 +229,8 @@ Most dotfiles are **not** managed by Nix. They live in separate repos cloned at
 `config/dotfiles.nix` runs dotbot on each rebuild (a Home Manager *activation script*) and skips the
 files NixOS owns itself: `~/.bashrc`, `~/.config/gh`, `~/.aws`.
 
-Rule of thumb: Hyprland, Waybar, rofi, zsh, tmux and neovim are configured here via Nix (`config/`);
-other apps (e.g. alacritty) come from the dotfiles repo.
+Rule of thumb: Hyprland, Waybar and rofi are configured here via Nix (`config/`); other apps (e.g. zsh,
+tmux, neovim, ssh, alacritty) come from the dotfiles repos.
 
 ## Secrets (agenix)
 

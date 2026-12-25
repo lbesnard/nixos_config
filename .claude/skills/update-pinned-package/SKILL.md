@@ -13,12 +13,10 @@ by searching, not from a hardcoded filename list.**
 
 ## 1. Discover pinned-dependency sites
 
-Grep the whole repo (skip `modules/apple-silicon-support/` — unused on the active host, see
-`CLAUDE.md` — and `flake.lock`, which `nix flake update` manages, not this skill):
+Grep the whole repo (`flake.lock` is not covered here: `nix flake update` manages it, not this skill):
 
 ```sh
-grep -rn "fetchurl\|fetchzip\|fetchFromGitHub\|fetchGit\|fetchTarball" --include="*.nix" . \
-  | grep -v apple-silicon
+grep -rn "fetchurl\|fetchzip\|fetchFromGitHub\|fetchGit\|fetchTarball" --include="*.nix" .
 ```
 
 Also check `flake.nix` directly for any input whose `url` ends in a commit hash rather than a
