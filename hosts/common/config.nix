@@ -448,6 +448,7 @@ in
     ifwifi # nmcli
     iw
     netscanner
+    rustnet # per-process connection monitor, run with sudo
     tcpdump
     croc
     iperf3
